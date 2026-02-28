@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Attendance Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .date {
+            color: rgba(255,255,255,0.9);
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        
+        .button-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            min-width: 150px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #45a049;
+        }
+        
+        .btn-info {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: #0b7dda;
+        }
+        
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #da190b;
+        }
+        
+        .btn-success {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #e68a00;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .present {
+            background-color: #c8e6c9;
+        }
+        
+        .absent {
+            background-color: #ffcdd2;
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+        
+        .status-present {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .status-absent {
+            background: #f44336;
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+            position: relative;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .toast.success {
+            background: #4CAF50;
+        }
+        
+        .toast.error {
+            background: #f44336;
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Smart Attendance Tracker</h1>
+        <div class="date">{{ date }}</div>
+        
+        <div class="button-panel">
+            <button class="btn-primary" onclick="openCamera()">
+                📷 Camera Attendance
+            </button>
+            <button class="btn-info" onclick="startVoice()">
+                🎤 Voice Command
+            </button>
+            <button class="btn-success" onclick="showAddStudentModal()">
+                ➕ Add Student
+            </button>
+            <button class="btn-danger" onclick="clearToday()">
+                🗑️ Clear Today
+            </button>
+            <button class="btn-info" onclick="refreshData()">
+                🔄 Refresh
+            </button>
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3>Total Students</h3>
+                <div class="number">{{ students|length }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Present Today</h3>
+                <div class="number">{{ present_ids|length }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Absent Today</h3>
+                <div class="number">{{ students|length - present_ids|length }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Attendance Rate</h3>
+                <div class="number">
+                    {% if students|length > 0 %}
+                        {{ (present_ids|length / students|length * 100)|round }}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Roll No.</th>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th>Time (if present)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr class="{% if student.id in present_ids %}present{% else %}absent{% endif %}">
+                        <td><strong>{{ student.roll_number }}</strong></td>
+                        <td>{{ student.name }}</td>
+                        <td>
+                            {% if student.id in present_ids %}
+                                <span class="status-badge status-present">✅ Present</span>
+                            {% else %}
+                                <span class="status-badge status-absent">❌ Absent</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if student.id in present_ids %}
+                                {# You would need to add attendance_time function or pass times data #}
+                                {{ student.attendances|selectattr('date', 'date', date)|map(attribute='date')|first|default('', true) }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if student.id not in present_ids %}
+                                <button onclick="markAttendance('{{ student.roll_number }}')" 
+                                        style="padding: 5px 10px; background: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer;">
+                                    Mark Present
+                                </button>
+                            {% else %}
+                                <span style="color: #4CAF50;">✓ Marked</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddStudentModal()">&times;</span>
+            <h2>Add New Student</h2>
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" id="studentName" placeholder="Enter student name">
+            </div>
+            <div class="form-group">
+                <label>Roll Number:</label>
+                <input type="text" id="studentRoll" placeholder="Enter roll number">
+            </div>
+            <button class="btn-primary" onclick="addStudent()" style="width: 100%;">Add Student</button>
+        </div>
+    </div>
+    
+    <!-- Toast notification -->
+    <div id="toast" class="toast"></div>
+    
+    <script>
+        // Show toast message
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Open camera window
+        function openCamera() {
+            window.open('http://localhost:5001', '_blank', 'width=900,height=700');
+        }
+        
+        // Start voice command
+        function startVoice() {
+            showToast('🎤 Listening... Speak now', 'info');
+            fetch('/voice_command', {method: 'POST'})
+                .then(response => response.json())
+                .then(data => {
+                    if(data.status === 'listening') {
+                        showToast('Voice command activated!', 'success');
+                    } else {
+                        showToast('Error starting voice command', 'error');
+                    }
+                })
+                .catch(error => {
+                    showToast('Error starting voice command', 'error');
+                });
+        }
+        
+        // Mark attendance manually
+        function markAttendance(roll) {
+            fetch('/mark_attendance', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({roll: roll})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    showToast(`✅ Attendance marked for ${data.name}`, 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast(`❌ ${data.message || 'Error'}`, 'error');
+                }
+            })
+            .catch(error => {
+                showToast('❌ Error marking attendance', 'error');
+            });
+        }
+        
+        // Clear today's attendance
+        function clearToday() {
+            if(confirm('Are you sure you want to clear all attendance for today?')) {
+                fetch('/clear_today', {method: 'POST'})
+                    .then(response => response.json())
+                    .then(data => {
+                        if(data.status === 'success') {
+                            showToast('✅ Today\'s attendance cleared', 'success');
+                            setTimeout(() => location.reload(), 1000);
+                        } else {
+                            showToast('❌ Error clearing attendance', 'error');
+                        }
+                    });
+            }
+        }
+        
+        // Show add student modal
+        function showAddStudentModal() {
+            document.getElementById('addStudentModal').style.display = 'block';
+        }
+        
+        // Close add student modal
+        function closeAddStudentModal() {
+            document.getElementById('addStudentModal').style.display = 'none';
+        }
+        
+        // Add new student
+        function addStudent() {
+            const name = document.getElementById('studentName').value.trim();
+            const roll = document.getElementById('studentRoll').value.trim();
+            
+            if(!name || !roll) {
+                showToast('Please fill all fields', 'error');
+                return;
+            }
+            
+            fetch('/add_student', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name: name, roll: roll})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    showToast(`✅ Student ${name} added`, 'success');
+                    closeAddStudentModal();
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast('❌ Error adding student', 'error');
+                }
+            });
+        }
+        
+        // Refresh data
+        function refreshData() {
+            location.reload();
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('addStudentModal');
+            if(event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
